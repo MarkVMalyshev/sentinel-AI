@@ -28,3 +28,9 @@ class ConfessionIn(BaseModel):
 class ReflectionPromptIn(BaseModel):
     prompt: str
     context: dict = Field(default_factory=dict)
+
+
+class ReplayAnnotationIn(BaseModel):
+    event_id: str
+    annotation: str
+    category: str = "turning_point"

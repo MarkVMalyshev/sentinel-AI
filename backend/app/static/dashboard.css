@@ -46,3 +46,30 @@ pre {
   border-top: 1px dashed #d6cfbf;
   padding: 8px 0;
 }
+
+.hint {
+  color: var(--muted);
+  margin-top: 0;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+input,
+select,
+button {
+  font: inherit;
+  padding: 6px;
+  border: 1px solid #c9c1af;
+  border-radius: 6px;
+}
+
+button {
+  background: #2f6f7e;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+}

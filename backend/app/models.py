@@ -17,7 +17,7 @@ class RawEvent(Base):
     url: Mapped[str] = mapped_column(Text, default="")
     tab_title: Mapped[str] = mapped_column(Text, default="")
     duration_ms: Mapped[int] = mapped_column(Integer, default=0)
-    payload: Mapped[dict] = mapped_column(JSON, default={})
+    payload: Mapped[dict] = mapped_column(JSON, default=dict)
 
 
 class DerivedFeature(Base):
@@ -33,7 +33,7 @@ class DerivedFeature(Base):
     historical_trigger_similarity: Mapped[float] = mapped_column(Float, default=0.0)
     ambiguity_score: Mapped[float] = mapped_column(Float, default=0.0)
     compulsive_similarity: Mapped[float] = mapped_column(Float, default=0.0)
-    topic_tags: Mapped[dict] = mapped_column(JSON, default=[])
+    topic_tags: Mapped[list] = mapped_column(JSON, default=list)
 
 
 class BehavioralState(Base):
@@ -46,7 +46,7 @@ class BehavioralState(Base):
     trajectory_risk: Mapped[float] = mapped_column(Float, default=0.0)
     momentum_score: Mapped[float] = mapped_column(Float, default=0.0)
     recommended_action: Mapped[str] = mapped_column(String(64), default="none")
-    evidence: Mapped[dict] = mapped_column(JSON, default={})
+    evidence: Mapped[dict] = mapped_column(JSON, default=dict)
 
 
 class TrajectoryUpdate(Base):
@@ -58,7 +58,7 @@ class TrajectoryUpdate(Base):
     risk_score: Mapped[float] = mapped_column(Float, default=0.0)
     momentum: Mapped[float] = mapped_column(Float, default=0.0)
     acceleration: Mapped[float] = mapped_column(Float, default=0.0)
-    rationale: Mapped[dict] = mapped_column(JSON, default={})
+    rationale: Mapped[dict] = mapped_column(JSON, default=dict)
 
 
 class Intervention(Base):
@@ -68,7 +68,7 @@ class Intervention(Base):
     timestamp: Mapped[int] = mapped_column(Integer, index=True)
     intervention_type: Mapped[str] = mapped_column(String(64), index=True)
     message: Mapped[str] = mapped_column(Text)
-    state_context: Mapped[dict] = mapped_column(JSON, default={})
+    state_context: Mapped[dict] = mapped_column(JSON, default=dict)
     accepted: Mapped[bool] = mapped_column(Boolean, default=False)
 
 
@@ -78,7 +78,7 @@ class UserAnnotation(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     timestamp: Mapped[int] = mapped_column(Integer, index=True)
     event_type: Mapped[str] = mapped_column(String(64), default="user_annotation")
-    related_events: Mapped[dict] = mapped_column(JSON, default=[])
+    related_events: Mapped[list] = mapped_column(JSON, default=list)
     annotation: Mapped[str] = mapped_column(Text)
     category: Mapped[str] = mapped_column(String(64), default="general")
 
@@ -89,7 +89,7 @@ class Confession(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     timestamp: Mapped[int] = mapped_column(Integer, index=True)
     body: Mapped[str] = mapped_column(Text)
-    tags: Mapped[dict] = mapped_column(JSON, default=[])
+    tags: Mapped[list] = mapped_column(JSON, default=list)
 
 
 class SessionRecord(Base):
@@ -108,4 +108,4 @@ class TriggerProfile(Base):
     key: Mapped[str] = mapped_column(String(128), unique=True, index=True)
     score: Mapped[float] = mapped_column(Float, default=0.0)
     sample_size: Mapped[int] = mapped_column(Integer, default=0)
-    metadata: Mapped[dict] = mapped_column(JSON, default={})
+    profile_metadata: Mapped[dict] = mapped_column("metadata", JSON, default=dict)

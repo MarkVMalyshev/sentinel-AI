@@ -1,10 +1,12 @@
 const BACKEND = "http://127.0.0.1:8765/events/ingest";
+const BACKEND_PENDING = "http://127.0.0.1:8765/interventions/pending";
 const DEVICE_ID = "desktop_01";
 const SCHEMA_VERSION = "0.1.0";
 
 let lastActiveTabId = null;
 let lastFocusTs = Date.now();
 let switchWindow = [];
+let lastShownInterventionId = null;
 
 function eventId(prefix = "evt") {
   return `${prefix}_${Date.now()}_${Math.floor(Math.random() * 100000)}`;
@@ -121,3 +123,30 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   sendResponse({ ok: true });
   return true;
 });
+
+async function pollInterventions() {
+  try {
+    const resp = await fetch(BACKEND_PENDING);
+    const pending = await resp.json();
+    const count = Array.isArray(pending) ? pending.length : 0;
+    chrome.action.setBadgeBackgroundColor({ color: "#2f6f7e" });
+    chrome.action.setBadgeText({ text: count > 0 ? String(count) : "" });
+
+    if (!count) return;
+    const latest = pending[0];
+    if (!latest || latest.id === lastShownInterventionId) return;
+    lastShownInterventionId = latest.id;
+
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (!tab?.id) return;
+    chrome.tabs.sendMessage(tab.id, {
+      type: "SENTINEL_INTERVENTION_TOAST",
+      intervention: latest,
+    });
+  } catch (_e) {
+    chrome.action.setBadgeText({ text: "" });
+  }
+}
+
+setInterval(pollInterventions, 15000);
+pollInterventions();
