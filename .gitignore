@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Local DB / env
+*.db
+backend/.env
+
+# OS/editor
+.DS_Store
+Thumbs.db
