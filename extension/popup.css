@@ -1,0 +1,49 @@
+body {
+  width: 290px;
+  margin: 0;
+  padding: 14px;
+  background: #f7f3ea;
+  color: #2b3137;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 13px;
+}
+
+header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+h1 { font-family: Georgia, serif; font-weight: 500; font-size: 1.2rem; margin: 0; }
+
+#state-pill { font-family: Georgia, serif; font-size: 0.95rem; color: #3e7c8a; }
+
+section { margin-bottom: 12px; }
+.label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.07em; color: #7a7468; margin-bottom: 5px; }
+
+.row { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 6px; }
+
+.stats { font-size: 0.8rem; color: #7a7468; }
+
+button {
+  background: #fff;
+  color: #2b3137;
+  border: 1px solid #e3dccb;
+  border-radius: 6px;
+  padding: 5px 9px;
+  cursor: pointer;
+  font-size: 12px;
+}
+button:hover { border-color: #3e7c8a; }
+button.active { background: #e3eef0; border-color: #3e7c8a; color: #3e7c8a; }
+button.primary { background: #3e7c8a; color: #fff; border: none; width: 100%; padding: 8px; }
+button.danger { background: none; color: #a85d4b; border-color: #d8c4bc; }
+
+.chips button { border-radius: 999px; font-size: 11px; }
+
+.actions button { flex: 1; }
+
+.warn-box {
+  background: #f3e3de;
+  border-radius: 7px;
+  padding: 9px 11px;
+  margin-bottom: 10px;
+  font-size: 0.8rem;
+}
+code { font-size: 0.72rem; }
+.hidden { display: none; }

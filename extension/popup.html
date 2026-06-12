@@ -1,44 +1,49 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sentinel</title>
-    <style>
-      body {
-        width: 300px;
-        padding: 10px;
-        font-family: "Segoe UI", sans-serif;
-        color: #20323a;
-        background: #f7f3e8;
-      }
-      .card {
-        border: 1px solid #d4ccb8;
-        border-left: 4px solid #2f6f7e;
-        border-radius: 8px;
-        background: #fffdf8;
-        padding: 8px;
-        margin-bottom: 8px;
-      }
-      button {
-        border: 0;
-        border-radius: 6px;
-        padding: 8px;
-        width: 100%;
-        background: #2f6f7e;
-        color: white;
-      }
-    </style>
-  </head>
-  <body>
-    <div class="card">
-      <strong>Sentinel</strong>
-      <p id="state">Loading state...</p>
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <h1>Sentinel</h1>
+    <span id="state-pill">…</span>
+  </header>
+
+  <div id="offline" class="hidden warn-box">
+    Backend not running. Start it with<br /><code>uvicorn app.main:app --port 8765</code>
+  </div>
+
+  <section>
+    <div class="row stats" id="stats"></div>
+  </section>
+
+  <section>
+    <div class="label">Quick check-in</div>
+    <div class="row" id="mood-row">
+      <button data-mood="-2">−2</button>
+      <button data-mood="-1">−1</button>
+      <button data-mood="0">0</button>
+      <button data-mood="1">+1</button>
+      <button data-mood="2">+2</button>
     </div>
-    <div class="card">
-      <p id="intervention">No intervention available.</p>
-      <button id="accept">Accept Intervention</button>
+    <div class="row chips" id="halt-row">
+      <button data-tag="hungry">hungry</button>
+      <button data-tag="angry">angry</button>
+      <button data-tag="lonely">lonely</button>
+      <button data-tag="tired">tired</button>
+      <button data-tag="stressed">stressed</button>
+      <button data-tag="bored">bored</button>
     </div>
-    <script src="popup.js"></script>
-  </body>
-  </html>
+    <button id="checkin" class="primary">Check in</button>
+  </section>
+
+  <section class="row actions">
+    <button id="open-dashboard">Dashboard</button>
+    <button id="snooze">Quiet 1h</button>
+    <button id="lapse" class="danger">Log a setback</button>
+  </section>
+
+  <script src="popup.js"></script>
+</body>
+</html>

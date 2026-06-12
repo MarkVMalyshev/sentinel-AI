@@ -1,13 +1,12 @@
 {
   "manifest_version": 3,
   "name": "Sentinel Observer",
-  "version": "0.1.0",
-  "description": "Local-first behavioral trajectory observability layer",
-  "permissions": ["tabs", "webNavigation", "storage", "scripting", "activeTab"],
-  "host_permissions": ["http://127.0.0.1:8765/*", "https://www.youtube.com/*"],
+  "version": "2.0.0",
+  "description": "Local-first behavioral awareness. Telemetry goes to YOUR local Sentinel backend (127.0.0.1) and nowhere else.",
+  "permissions": ["tabs", "webNavigation", "storage", "alarms", "idle"],
+  "host_permissions": ["http://127.0.0.1:8765/*"],
   "background": {
-    "service_worker": "background.js",
-    "type": "module"
+    "service_worker": "background.js"
   },
   "action": {
     "default_popup": "popup.html",
@@ -15,7 +14,7 @@
   },
   "content_scripts": [
     {
-      "matches": ["<all_urls>"],
+      "matches": ["http://*/*", "https://*/*"],
       "js": ["content.js"],
       "run_at": "document_idle"
     }

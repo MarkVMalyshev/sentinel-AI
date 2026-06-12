@@ -1,30 +1,69 @@
-const stateEl = document.getElementById("state");
-const interventionEl = document.getElementById("intervention");
-const acceptBtn = document.getElementById("accept");
-let currentInterventionId = null;
+const API = "http://127.0.0.1:8765/api";
+
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
+
+let mood = null;
 
 async function load() {
   try {
-    const [stateRes, interventionRes] = await Promise.all([
-      fetch("http://127.0.0.1:8765/states/latest").then((r) => r.json()),
-      fetch("http://127.0.0.1:8765/interventions/latest").then((r) => r.json()),
+    const [state, stats] = await Promise.all([
+      fetch(`${API}/state/current`).then((r) => r.json()),
+      fetch(`${API}/stats/today`).then((r) => r.json()),
     ]);
-    stateEl.textContent = `State: ${stateRes.state} | Risk: ${stateRes.trajectory_risk ?? 0}`;
-    if (interventionRes.available) {
-      interventionEl.textContent = interventionRes.message;
-      currentInterventionId = interventionRes.id;
-    }
+    $("#state-pill").textContent = `${state.state.replaceAll("_", " ")} · risk ${(state.risk ?? 0).toFixed(2)}`;
+    $("#stats").innerHTML =
+      `<span>${stats.active_minutes} min active today</span>` +
+      (stats.days_steady !== null ? `<span>· ${stats.days_steady} days steady</span>` : "");
   } catch (_e) {
-    stateEl.textContent = "Backend not running.";
+    $("#offline").classList.remove("hidden");
+    $("#state-pill").textContent = "offline";
   }
 }
 
-acceptBtn.addEventListener("click", async () => {
-  if (!currentInterventionId) return;
-  await fetch(`http://127.0.0.1:8765/interventions/${currentInterventionId}/accept`, {
+$$("#mood-row button").forEach((b) =>
+  b.addEventListener("click", () => {
+    mood = parseInt(b.dataset.mood, 10);
+    $$("#mood-row button").forEach((x) => x.classList.toggle("active", x === b));
+  })
+);
+$$("#halt-row button").forEach((b) =>
+  b.addEventListener("click", () => b.classList.toggle("active"))
+);
+
+$("#checkin").addEventListener("click", async () => {
+  if (mood === null) return;
+  const tags = $$("#halt-row button.active").map((b) => b.dataset.tag);
+  await fetch(`${API}/reflections`, {
     method: "POST",
-  });
-  interventionEl.textContent = "Intervention accepted. Nice reset.";
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ kind: "checkin", mood, tags }),
+  }).catch(() => {});
+  $("#checkin").textContent = "Thanks — noted.";
+  setTimeout(() => window.close(), 700);
+});
+
+$("#open-dashboard").addEventListener("click", () => {
+  chrome.tabs.create({ url: "http://127.0.0.1:8765/" });
+});
+
+$("#snooze").addEventListener("click", async () => {
+  await fetch(`${API}/interventions/snooze`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ minutes: 60 }),
+  }).catch(() => {});
+  $("#snooze").textContent = "Quiet ✓";
+});
+
+$("#lapse").addEventListener("click", async () => {
+  if (!confirm("Log a setback? This rebuilds the chain for understanding — no judgment.")) return;
+  await fetch(`${API}/lapses`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ note: "" }),
+  }).catch(() => {});
+  chrome.tabs.create({ url: "http://127.0.0.1:8765/" });
 });
 
 load();
