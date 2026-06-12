@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from .database import Base, engine, get_db
 from .config import settings
+from .migrations import run_migrations
 from .models import (
     BehavioralState,
     Confession,
@@ -37,6 +38,7 @@ app.mount("/static", StaticFiles(directory="app/static"), name="static")
 @app.on_event("startup")
 def startup():
     Base.metadata.create_all(bind=engine)
+    run_migrations(engine)
 
 
 @app.get("/health")

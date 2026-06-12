@@ -109,3 +109,16 @@ class TriggerProfile(Base):
     score: Mapped[float] = mapped_column(Float, default=0.0)
     sample_size: Mapped[int] = mapped_column(Integer, default=0)
     profile_metadata: Mapped[dict] = mapped_column("metadata", JSON, default=dict)
+
+
+class ContentSnapshot(Base):
+    __tablename__ = "content_snapshots"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    event_id: Mapped[str] = mapped_column(String(64), index=True)
+    timestamp: Mapped[int] = mapped_column(Integer, index=True)
+    url: Mapped[str] = mapped_column(Text, default="")
+    content_type: Mapped[str] = mapped_column(String(64), default="unknown")
+    title: Mapped[str] = mapped_column(Text, default="")
+    transcript_excerpt: Mapped[str] = mapped_column(Text, default="")
+    metadata_json: Mapped[dict] = mapped_column(JSON, default=dict)
