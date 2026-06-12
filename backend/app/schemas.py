@@ -1,36 +1,68 @@
+"""Pydantic request/response schemas for the HTTP API."""
 from pydantic import BaseModel, Field
 
 
-class RawEventIn(BaseModel):
+class EventIn(BaseModel):
     event_id: str
-    schema_version: str = "0.1.0"
-    timestamp: int
-    device_id: str
+    schema_version: str = "2.0"
+    ts: int
+    device_id: str = "desktop_01"
     event_type: str
-    app: str = "chrome"
     url: str = ""
-    tab_title: str = ""
+    title: str = ""
     duration_ms: int = 0
     payload: dict = Field(default_factory=dict)
 
 
-class UserAnnotationIn(BaseModel):
-    related_events: list[str] = Field(default_factory=list)
-    annotation: str
-    category: str = "general"
+class EventBatchIn(BaseModel):
+    events: list[EventIn]
 
 
-class ConfessionIn(BaseModel):
-    body: str
-    tags: list[str] = Field(default_factory=list)
-
-
-class ReflectionPromptIn(BaseModel):
-    prompt: str
-    context: dict = Field(default_factory=dict)
-
-
-class ReplayAnnotationIn(BaseModel):
+class AnnotationIn(BaseModel):
     event_id: str
-    annotation: str
-    category: str = "turning_point"
+    label: str = "trigger"  # trigger | escalation | turning_point | accidental | safe
+    note: str = ""
+
+
+class ReflectionIn(BaseModel):
+    kind: str = "journal"  # journal | checkin
+    mood: int | None = None  # -2 .. +2
+    tags: list[str] = Field(default_factory=list)
+    body: str = ""
+
+
+class LapseIn(BaseModel):
+    note: str = ""
+    ts: int | None = None  # default: now
+
+
+class PlaybookRuleIn(BaseModel):
+    name: str
+    when_text: str = ""
+    then_text: str = ""
+    enabled: bool = True
+
+
+class PlaybookRulePatch(BaseModel):
+    name: str | None = None
+    when_text: str | None = None
+    then_text: str | None = None
+    enabled: bool | None = None
+
+
+class InterventionResponseIn(BaseModel):
+    action: str  # delivered | accepted | dismissed
+
+
+class SnoozeIn(BaseModel):
+    minutes: int = 60
+
+
+class ChatMessage(BaseModel):
+    role: str  # user | assistant
+    content: str
+
+
+class CompanionChatIn(BaseModel):
+    messages: list[ChatMessage]
+    include_context: bool = True

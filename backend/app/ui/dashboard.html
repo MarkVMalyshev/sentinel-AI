@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sentinel</title>
+  <link rel="stylesheet" href="/static/app.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1>Sentinel</h1>
+      <p class="tagline">awareness before momentum</p>
+    </div>
+    <nav id="nav">
+      <button data-view="now" class="active">Now</button>
+      <button data-view="timeline">Timeline</button>
+      <button data-view="triggers">Triggers</button>
+      <button data-view="playbook">Playbook</button>
+      <button data-view="reflect">Reflect</button>
+      <button data-view="setbacks">Setbacks</button>
+      <button data-view="companion">Companion</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ============ NOW ============ -->
+    <section id="view-now" class="view">
+      <div class="grid">
+        <div class="card span2">
+          <div class="state-row">
+            <div>
+              <div class="label">Current state</div>
+              <div id="state-pill" class="state-pill">—</div>
+              <div id="state-rule" class="muted small"></div>
+            </div>
+            <div class="state-numbers">
+              <div><span class="label">risk</span><span id="risk-num">–</span></div>
+              <div><span class="label">momentum</span><span id="momentum-num">–</span></div>
+              <div><span class="label">trajectory</span><span id="trajectory-word">–</span></div>
+            </div>
+          </div>
+          <svg id="sparkline" viewBox="0 0 600 90" preserveAspectRatio="none"></svg>
+          <div class="muted small">risk over the last 12 hours · <span id="confidence-note"></span></div>
+        </div>
+
+        <div class="card">
+          <div class="label">Today</div>
+          <div id="today-stats" class="stats"></div>
+        </div>
+
+        <div class="card">
+          <div class="label">Why (top factors)</div>
+          <div id="evidence-list" class="evidence"></div>
+          <div class="actions-row">
+            <button id="snooze-btn" class="ghost">Quiet for 1 hour</button>
+          </div>
+        </div>
+
+        <div class="card span2">
+          <div class="label">Recent check-ins from Sentinel</div>
+          <div id="recent-interventions" class="list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TIMELINE ============ -->
+    <section id="view-timeline" class="view hidden">
+      <div class="card">
+        <div class="row-between">
+          <div class="label">Timeline replay — what was seen, what was concluded</div>
+          <div class="chips" id="timeline-filters">
+            <button data-filter="all" class="chip active">everything</button>
+            <button data-filter="moments" class="chip">moments only</button>
+            <button data-filter="event" class="chip">raw events</button>
+          </div>
+        </div>
+        <div id="timeline-list" class="timeline"></div>
+      </div>
+    </section>
+
+    <!-- ============ TRIGGERS ============ -->
+    <section id="view-triggers" class="view hidden">
+      <div class="card">
+        <div class="label">Learned trigger map — yours, not generic</div>
+        <p class="muted">Scores grow from your annotations, setback chains, and intervention responses. Nothing here is a moral judgment; it's a record of what has historically preceded rough stretches <em>for you</em>.</p>
+        <div id="trigger-list" class="trigger-bars"></div>
+      </div>
+    </section>
+
+    <!-- ============ PLAYBOOK ============ -->
+    <section id="view-playbook" class="view hidden">
+      <div class="card">
+        <div class="label">Playbook — plans written by clear-headed you</div>
+        <p class="muted">If-then plans ("implementation intentions") are among the best-replicated tools in behavior change. Write what future-you should hear in a risky moment; Sentinel will deliver your own words instead of generic advice.</p>
+        <div id="playbook-list" class="list"></div>
+        <div class="form-grid">
+          <input id="pb-name" placeholder="Name (e.g. Late-night YouTube)" />
+          <input id="pb-when" placeholder="If… (e.g. I'm still watching videos after 11pm)" />
+          <input id="pb-then" placeholder="Then… (e.g. I stand up, fill a glass of water, phone goes to the kitchen)" />
+          <button id="pb-add">Add plan</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ REFLECT ============ -->
+    <section id="view-reflect" class="view hidden">
+      <div class="grid">
+        <div class="card">
+          <div class="label">Quick check-in — how is it going in there?</div>
+          <p class="muted small">Mood is the signal browsing data can't see, and the strongest lapse predictor we know of.</p>
+          <div class="mood-row" id="mood-row">
+            <button data-mood="-2">−2</button>
+            <button data-mood="-1">−1</button>
+            <button data-mood="0">0</button>
+            <button data-mood="1">+1</button>
+            <button data-mood="2">+2</button>
+          </div>
+          <div class="chips" id="halt-row">
+            <button class="chip" data-tag="hungry">hungry</button>
+            <button class="chip" data-tag="angry">angry</button>
+            <button class="chip" data-tag="lonely">lonely</button>
+            <button class="chip" data-tag="tired">tired</button>
+            <button class="chip" data-tag="stressed">stressed</button>
+            <button class="chip" data-tag="bored">bored</button>
+          </div>
+          <button id="checkin-send">Check in</button>
+          <div id="checkin-done" class="muted small"></div>
+        </div>
+        <div class="card">
+          <div class="label">Journal</div>
+          <textarea id="journal-body" rows="5" placeholder="Whatever is true right now…"></textarea>
+          <button id="journal-send">Save entry</button>
+        </div>
+        <div class="card span2">
+          <div class="label">Recent reflections</div>
+          <div id="reflection-list" class="list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SETBACKS ============ -->
+    <section id="view-setbacks" class="view hidden">
+      <div class="card">
+        <div class="label">Setbacks — data, not verdicts</div>
+        <p class="muted">Logging a setback rebuilds the behavioral chain that led to it, so you can find the real turning points. One lapse never erases the pattern of effort around it.</p>
+        <div class="form-grid">
+          <input id="lapse-note" placeholder="Optional note about what happened…" />
+          <button id="lapse-declare" class="warn">Log a setback</button>
+        </div>
+        <div id="lapse-list" class="list"></div>
+      </div>
+      <div class="card hidden" id="chain-card">
+        <div class="row-between">
+          <div class="label">The chain, replayed</div>
+          <button class="ghost" id="chain-debrief">Generate companion debrief</button>
+        </div>
+        <div id="chain-debrief-text" class="debrief hidden"></div>
+        <div id="chain-list" class="timeline"></div>
+      </div>
+    </section>
+
+    <!-- ============ COMPANION ============ -->
+    <section id="view-companion" class="view hidden">
+      <div class="card chat-card">
+        <div class="label">Companion — a reflective voice, not a judge</div>
+        <div id="chat-log" class="chat-log">
+          <div class="chat-msg assistant">I'm here. I can see the same dashboard you can — current state, recent patterns, your trigger map. What's on your mind?</div>
+        </div>
+        <div class="chat-input">
+          <textarea id="chat-text" rows="2" placeholder="Talk it through…"></textarea>
+          <button id="chat-send">Send</button>
+        </div>
+        <div class="muted small">Conversations are not stored. The companion sees only what this dashboard shows.</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
