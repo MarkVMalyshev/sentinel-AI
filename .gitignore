@@ -2,9 +2,12 @@
 __pycache__/
 *.pyc
 .venv/
+.pytest_cache/
 
 # Local DB / env
 *.db
+*.db-shm
+*.db-wal
 backend/.env
 
 # OS/editor

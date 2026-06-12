@@ -1,189 +1,126 @@
-# Sentinel MVP
+# Sentinel
 
-Sentinel is a local-first behavioral trajectory awareness system.
+**A local-first behavioral trajectory awareness system.**
+Sentinel watches browsing patterns (locally, transparently), detects
+compulsive drift *before* it peaks, and intervenes the way a trusted friend
+would — by noticing out loud, asking good questions, and handing you back
+your own plans. First domain: compulsive pornography use; the architecture
+generalizes to doomscrolling, binge loops, and other compulsion patterns.
 
-It observes browsing behavior, computes explainable features, infers deterministic behavioral state, tracks trajectory momentum, and triggers calm interventions that preserve user agency.
+Sentinel is **not** a blocker, parental control, or surveillance tool. The
+user voluntarily delegates observation to regain awareness. Every conclusion
+the system draws is explainable and visible on the dashboard.
 
-## Implemented in this repo
+> Design rationale: [docs/DESIGN.md](docs/DESIGN.md) ·
+> Evidence base & what changed from v1: [docs/PSYCHOLOGY.md](docs/PSYCHOLOGY.md)
 
-- Chrome Extension (MV3) observability layer
-- FastAPI local backend (`127.0.0.1:8765`)
-- SQLite persistence
-- Event ingestion pipeline with immutable replayable records
-- Feature extraction engine
-- Deterministic behavioral classifier
-- Trajectory engine
-- Intervention engine
-- Replay timeline + annotation UI
-- Personalized trigger profile learning
-- OpenRouter reflective endpoint (non-core logic)
-- Automated backend tests + GitHub CI
+---
 
-## Architecture at a glance
+## How it works (60 seconds)
 
-`Extension Events -> /events/ingest -> raw_events + derived_features -> behavioral_states -> trajectory_updates -> interventions`
-
-Also emits canonical derived raw events:
-
-- `behavioral_state_change`
-- `trajectory_update`
-- `intervention_triggered`
-- `idle_break` (new session boundary)
-- `intervention_accepted`
+1. A Chrome extension streams raw events (tab focus, navigations, scroll
+   bursts, YouTube watch chains, idle breaks) to a local FastAPI backend.
+2. A deterministic engine converts time *windows* of events into named
+   signals → a behavioral **state** (focused → drifting → novelty_seeking →
+   dopamine_seeking → compulsive, plus tired/recovering/stabilized) → a
+   **trajectory** (escalating, ritualized, cooling…). No LLM in this loop;
+   every output carries its evidence.
+3. When vulnerability and receptivity line up, the **intervention engine**
+   speaks — gently, concretely, and within a strict budget (default 6/day,
+   backs off when dismissed). At higher tiers it delivers your own
+   **playbook** plans ("If I'm on YouTube past 11pm → stand up, water").
+4. **You teach it**: annotate timeline moments, log honest setbacks (which
+   rebuilds the behavioral chain for replay), do 10-second mood check-ins.
+   The trigger map is learned from *your* history, never a generic list.
+5. An optional **companion** (OpenRouter) helps you reflect and runs
+   post-setback debriefs. It sees only what your dashboard shows and has no
+   authority over the engine.
 
 ## Quick start (Windows PowerShell)
 
-### 1) Backend
+### 1. Backend
 
 ```powershell
 cd backend
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
-copy .env.example .env
-uvicorn app.main:app --reload --port 8765
+copy .env.example .env        # then paste your OpenRouter key into .env (optional)
+uvicorn app.main:app --port 8765
 ```
 
-### 2) Extension
+Dashboard: http://127.0.0.1:8765/ · API docs: http://127.0.0.1:8765/docs
 
-1. Open `chrome://extensions`
-2. Turn on Developer mode
-3. Click Load unpacked
-4. Select `/extension`
+The OpenRouter key only powers the companion chat/debriefs — observation,
+states, trajectories, interventions, and learning all run fully offline.
 
-### 3) Dashboard and docs
+### 2. Extension
 
-- Dashboard: [http://127.0.0.1:8765/dashboard](http://127.0.0.1:8765/dashboard)
-- API docs: [http://127.0.0.1:8765/docs](http://127.0.0.1:8765/docs)
+1. Open `chrome://extensions`, enable **Developer mode**
+2. **Load unpacked** → select the `extension/` folder
+3. Browse normally. The popup shows current state, a mood check-in, snooze,
+   and a setback button.
 
-## Configuration
+### 3. See it work without browsing for an hour
 
-Copy `backend/.env.example` to `backend/.env`.
-
-- `DATABASE_PATH=./sentinel.db`
-- `DEVICE_ID=desktop_01`
-- `OPENROUTER_API_KEY=...`
-- `OPENROUTER_MODEL=openai/gpt-4o-mini`
-
-## Endpoints (MVP)
-
-- `POST /events/ingest`
-- `GET /timeline?limit=200`
-- `POST /replay/annotate`
-- `GET /states/latest`
-- `GET /interventions/latest`
-- `GET /interventions/pending`
-- `POST /interventions/{id}/accept`
-- `GET /trigger-profiles?limit=50`
-- `POST /annotations`
-- `POST /confessions`
-- `POST /reflect`
-
-## How to test locally (step-by-step)
-
-### A) Run backend tests
+With the backend running:
 
 ```powershell
 cd backend
-python -m pytest -q
+.venv\Scripts\python scripts\simulate.py spiral
 ```
 
-Expected: `7 passed`.
+The `spiral` scenario teaches the trigger map with two simulated rough
+nights, then replays an escalating evening — you'll watch risk climb, the
+state shift, and an intervention fire that references the learned territory.
+Also available: `calm`, `recovery`. (Scenarios share the DB; for a clean demo
+stop the backend and delete `backend/sentinel.db` between runs.)
 
-### B) Simulate deterministic escalation flow
-
-Keep backend running, then in a second terminal:
+### Tests
 
 ```powershell
 cd backend
-python scripts/simulate_events.py
+.venv\Scripts\python -m pytest     # 56 tests: signals, classifier, trajectory,
+                                   # interventions, trigger learning, sessions, API
 ```
 
-Expected behavior:
+## The dashboard
 
-- risk values trend upward across simulated events
-- state transitions toward `novelty_seeking` / `dopamine_seeking` / `compulsive`
-- `/interventions/latest` eventually returns `available: true`
+| View | What it's for |
+|---|---|
+| **Now** | Current state + why (named risk factors), 12h risk sparkline, today's stats, recent nudges, snooze. |
+| **Timeline** | Full replay — raw events, state changes, interventions, reflections, setbacks, merged chronologically. Annotate any event (`trigger` / `escalation` / `turning_point` / `accidental` / `safe`) to teach the engine. |
+| **Triggers** | Your learned trigger map with scores and sample sizes. |
+| **Playbook** | If-then plans written while calm, delivered when drifting. |
+| **Reflect** | Mood check-ins (HALT) — the lapse predictor telemetry can't see — and a journal. |
+| **Setbacks** | Log a setback → behavioral chain replay → mark turning points → optional companion debrief. Data, not verdicts. |
+| **Companion** | Reflective chat. Sees exactly what you see, nothing more. |
 
-### C) Manual API smoke tests
+## Privacy & trust
 
-1. Post a single event:
+- Everything stays on your machine (`backend/sentinel.db`); `.env` and the DB
+  are gitignored.
+- The backend binds `127.0.0.1` and runs with CORS closed — web pages can't
+  script it; only the extension (via `host_permissions`) and the same-origin
+  dashboard can.
+- The only network egress is the OpenRouter call, only when *you* invoke the
+  companion, and the context it receives is printed in
+  [`app/llm.py`](backend/app/llm.py) — read it.
+- Every intervention shows its evidence. If you can't tell why Sentinel said
+  something, that's a bug.
 
-```powershell
-curl -X POST "http://127.0.0.1:8765/events/ingest" `
-  -H "Content-Type: application/json" `
-  -d "{\"event_id\":\"evt_manual_1\",\"schema_version\":\"0.1.0\",\"timestamp\":1747092201,\"device_id\":\"desktop_01\",\"event_type\":\"tab_focus\",\"app\":\"chrome\",\"url\":\"https://www.youtube.com/watch?v=abc\",\"tab_title\":\"Test Video\",\"duration_ms\":120000,\"payload\":{\"recommendation_depth\":8}}"
+## Repository layout
+
 ```
-
-2. Check state:
-
-```powershell
-curl "http://127.0.0.1:8765/states/latest"
+backend/
+  app/
+    engine/        signals · classifier · trajectory · interventions · triggers · sessions · pipeline
+    api/           ingest · insight · interact · companion
+    ui/            no-build dashboard (html/css/js)
+    llm.py         OpenRouter companion (voice, never judgment)
+    models.py      SQLite schema — raw events kept pure, evidence everywhere
+  tests/           56 unit + API tests
+  scripts/         scenario simulator
+extension/         MV3 observer (alarm-driven, storage-backed — survives SW suspension)
+docs/              DESIGN.md · PSYCHOLOGY.md
 ```
-
-3. Check timeline:
-
-```powershell
-curl "http://127.0.0.1:8765/timeline?limit=10"
-```
-
-### D) Replay annotation and trigger learning
-
-1. Take an `event_id` from timeline.
-2. Annotate turning point:
-
-```powershell
-curl -X POST "http://127.0.0.1:8765/replay/annotate" `
-  -H "Content-Type: application/json" `
-  -d "{\"event_id\":\"evt_manual_1\",\"annotation\":\"This was the turning point.\",\"category\":\"self_identified_trigger\"}"
-```
-
-3. Inspect trigger profile learning:
-
-```powershell
-curl "http://127.0.0.1:8765/trigger-profiles"
-```
-
-Expected: score entry like `host::www.youtube.com` with `sample_size >= 1`.
-
-### E) Extension behavior checks
-
-1. Open/close/switch tabs quickly and browse for ~1-2 minutes.
-2. Confirm timeline populates with:
-   - `tab_focus`, `tab_blur`, `navigation`, `rapid_switching`, `scrolling_burst`, `youtube_watch`
-3. When risk escalates:
-   - extension badge count increases
-   - gentle toast appears in active tab
-   - popup shows latest intervention
-4. Click `Accept Intervention` in popup:
-   - backend records acceptance
-   - raw event `intervention_accepted` appears in timeline
-
-## Test cases included
-
-Backend unit tests:
-
-- `backend/tests/test_classifier.py`
-- `backend/tests/test_features.py`
-- `backend/tests/test_trajectory.py`
-- `backend/tests/test_trigger_learning.py`
-
-These validate:
-
-- low/high risk state inference
-- rapid switching feature extraction
-- trajectory escalation detection
-- personalized trigger learning from annotations/confession text
-
-## GitHub hygiene
-
-- CI workflow runs on push/PR: `.github/workflows/ci.yml`
-- Dependency versions pinned in `backend/requirements.txt`
-- Local secrets ignored via `.gitignore` (`backend/.env`, `*.db`)
-
-## Current scope and boundaries
-
-- Local-first by default
-- Deterministic explainable core logic
-- LLM is advisory/reflection only
-- No punitive controls, no blocking, no coercive monitoring
